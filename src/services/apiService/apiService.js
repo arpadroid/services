@@ -153,7 +153,7 @@ class APIService {
             try {
                 rv = JSON.parse(rv);
             } catch (err) {
-                console.error(err);
+                console.warn(err);
             }
         }
         response.value = rv;
