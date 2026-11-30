@@ -90,6 +90,7 @@ class Router {
 
     /**
      * @param {HTMLElement | null} targetNode
+     * @returns {HTMLElement | false}
      */
     getNavigationLink(targetNode) {
         return (
