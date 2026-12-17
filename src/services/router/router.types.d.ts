@@ -1,5 +1,3 @@
-import { CallableType } from '@arpadroid/tools';
-
 export type RouteTypeType = 'public' | 'private' | 'common' | 'dev';
 
 export type RouterConfigType = {
@@ -25,12 +23,7 @@ export type RouteType = {
     previousRoute?: RouteType;
     name?: string;
     type?: RouteTypeType;
-    render?: () => HTMLElement;
-    content?: HTMLElement | string | (() => HTMLElement | string) | (() => Promise<HTMLElement | string>);
-    componentInstance?: CallableType;
-    component?: CallableType;
-    componentConfig?: Record<string, unknown>;
-    pageConfig?: Record<string, unknown>;
+    element?: HTMLElement;
 };
 
 

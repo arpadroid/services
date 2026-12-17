@@ -13,14 +13,18 @@ import APIService from '../apiService/apiService';
 class Router {
     /** @type {Record<string, RouteType>} */
     routesByName = {};
-    /** @type {RouterConfigType} routeConfig */
-    routeConfig = {};
+    /** @type {Record<string, RouteType>} */
+    routesByPath = {};
     /** @type {string} originalURL - The landing URL. */
     originalURL = window.location.href;
     /** @type {boolean} hasRouteChanged - Whether any navigation has ocurred within the application. */
     hasRouteChanged = false;
     /** @type {HistoryType} */
     history = [{ url: sanitizeURL(window.location.href) }];
+    /** @type {HTMLElement} */
+    container = document.body;
+    /** @type {Node | undefined} */
+    routeNode;
 
     //////////////////////////
     // #region Initialization
@@ -145,9 +149,6 @@ class Router {
                 this._previousRoute = this._currentRoute;
                 /** @type {RouteType} */
                 this._currentRoute = route;
-                if (!route?.componentInstance && route?.component) {
-                    this._instantiateRoute(route);
-                }
             }
             const payload = { route, event, previousRoute: this._previousRoute, config };
             this.signal('route_change', payload);
@@ -169,21 +170,15 @@ class Router {
      * @returns {void}
      */
     _onRouteChanged({ route, previousRoute, config = {} }) {
-        const prevComponent = previousRoute?.componentInstance;
-        const newComponent = route?.componentInstance;
-        const refreshAll = Boolean(config?.refreshAll);
-        // Check if the route is the same as the previous route
-        if (newComponent) {
-            newComponent.refreshAll = refreshAll;
-        }
-        if (typeof newComponent?.initialize === 'function') {
-            newComponent?.initialize();
-        }
-        if (!refreshAll && prevComponent === newComponent) {
+        const newElement = route?.element;
+        if (!newElement) {
             return;
         }
-        this._replacePage(newComponent);
-        prevComponent?.destroy();
+        const refreshAll = Boolean(config?.refreshAll);
+        if (!refreshAll && previousRoute?.element === newElement) {
+            return;
+        }
+        this._replacePage(newElement);
     }
 
     // #endregion Event Handlers
@@ -228,17 +223,16 @@ class Router {
             window.history.replaceState(url, '', url);
         }
         this._currentRoute = route;
-        route && (this.routeNode = this._renderRoute(route));
+        const routeNode = route && this._renderRoute(route);
+        routeNode && this._replacePage(routeNode);
         return this.routeNode;
     }
 
     /**
-     * Authorizes the route.
-     * @param {RouteType} route
+     * @param {RouteType} _route
      * @returns {boolean}
      */
-    authorizeRoute(route) {
-        console.log('Authorizing route:', route);
+    authorizeRoute(_route) {
         return true;
         /** @todo Implement User Context. */
         // const { accessGroups } = route;
@@ -247,62 +241,43 @@ class Router {
     }
 
     /**
-     * Renders the route.
      * @param {RouteType} route
-     * @returns {HTMLElement}
+     * @returns {HTMLElement | undefined}
      */
     _renderRoute(route) {
-        let node;
-        if (typeof route.render === 'function') {
-            node = route.render();
-        } else if (typeof route.component !== 'undefined' && typeof route.componentInstance === 'undefined') {
-            this._instantiateRoute(route);
-        }
-        if (typeof route.componentInstance?.render === 'function') {
-            node = route.componentInstance.render();
-        }
-        const { componentInstance } = route;
-        if (typeof componentInstance?.initialize === 'function') {
-            componentInstance.initialize();
-        }
-        return node;
-    }
-
-    /**
-     * Instantiates the route.
-     * @param {RouteType} route
-     * @returns {void}
-     */
-    _instantiateRoute(route) {
-        if (!route || !this.authorizeRoute(route)) {
+        if (!this.authorizeRoute(route)) {
             this.go('/');
-            // Context.Messenger.error('You are not authorized to access this page.');
             return;
         }
-        const config = mergeObjects(this.routeConfig, route.componentConfig ?? {});
-        if (!config.pageContextConfig) {
-            config.pageContextConfig = {};
-        }
-        route.componentInstance = new route.component(config);
+        return route.element;
     }
 
     /**
-     * Exchanges the current page with the new one.
-     * @param {any} newPage
-     * @todo Implement Page and change any to Page.
+     * @param {HTMLElement} newPage
      */
     _replacePage(newPage) {
-        const content = newPage?.render();
-        if (content && this?.routeNode?.parentNode) {
-            this.routeNode.parentNode.replaceChild(content, this.routeNode);
-            this.routeNode = content;
+        const content = newPage;
+        if (this.routeNode?.parentNode) {
+            if (this.routeNode !== content) {
+                this.routeNode.parentNode.replaceChild(content, this.routeNode);
+            }
+        } else {
+            this.container.appendChild(content);
+        }
+        this.routeNode = content;
+    }
+
+    /** @param {HTMLElement} [container] */
+    setContainer(container = document.body) {
+        this.container = container;
+        if (this.routeNode && this.routeNode.parentNode !== container) {
+            container.appendChild(this.routeNode);
         }
     }
 
     // #endregion Routing
 
     /**
-     * Adds an item to the history.
      * @param {RouteType} route
      * @returns {void}
      */
@@ -324,10 +299,7 @@ class Router {
         this.getAllRoutesArray().forEach(route => this._setupRoute(route));
     }
 
-    /**
-     * Sets up a route.
-     * @param {RouteType | (() => RouteType)} route
-     */
+    /** @param {RouteType | (() => RouteType)} route */
     _setupRoute(route) {
         if (typeof route === 'function') route = route();
         const key = route.name || route.path;
@@ -338,52 +310,50 @@ class Router {
         this._initializeRoute();
     }
 
-    /**
-     * Initializes the route.
-     * @param {string | undefined} route
-     * @returns {void}
-     */
+    /** @param {string | undefined} route */
     _initializeRoute(route = this._route) {
-        route && (this._currentRoute = this._findRoute(route));
+        route && (this._currentRoute = this._findRoute('/'));
     }
 
     /**
-     * Finds a route by path.
-     * @param {string} _route
+     * @param {string} url
      * @returns {RouteType | undefined}
      */
-    _findRoute(_route) {
+    _findRoute(url) {
+        url = sanitizeURL(url);
+        let route = this.routesByPath[url];
+        if (route) return route;
+        route = this.routesByPath[url.split('?')[0]];
+        if (route) return route;
         const routes = this.getAllRoutes();
         for (const [routePath, route] of Object.entries(routes)) {
-            if (matchPath(_route, routePath)) {
+            if (matchPath(url, routePath)) {
                 return route;
             }
         }
     }
 
     /**
-     * Adds a route.
      * @param {RouteType} _route
      * @returns {RouteType | undefined}
      * @throws {Error}
      */
     addRoute(_route) {
+        _route.path = sanitizeURL(_route.path || '');
         const route = mergeObjects(this._config?.routeDefaults, _route);
         if (!route?.path) throw new Error('Route path is required.');
         if (!route?.type) throw new Error('Route type is required.');
         if (_route.path === this.getRoute()) {
             this._currentRoute = route;
         }
-        if (this.routeExists(route.path)) return;
+        if (this.routesByPath[route.path]) return;
         this._addRoute(route);
         this._setupRoute(route);
         return route;
     }
 
     /**
-     * Adds a route.
      * @param {RouteType} route
-     * @returns {void}
      * @throws {Error}
      */
     _addRoute(route) {
@@ -393,22 +363,19 @@ class Router {
         const routes = this._config?.routes || {};
         if (!routes[type]) routes[type] = {};
         routes[type][path] = route;
+        this.routesByPath[path] = route;
     }
     /**
      * Replaces the current route content with the passed one, without any preprocessing or URL change.
-     * @param {*} route
+     * @param {RouteType} route
      */
     applyRoute(route) {
         this._currentRoute = route;
         const node = this._renderRoute(route);
-        if (this.routeNode) {
-            this.routeNode.parentNode.replaceChild(node, this.routeNode);
-        }
-        this.routeNode = node;
+        node && this._replacePage(node);
     }
 
     /**
-     * Adds a database route.
      * @param {string} path
      * @returns {RouteType | undefined}
      */
@@ -420,38 +387,21 @@ class Router {
         if (existing) {
             return;
         }
-        return this.addRoute({
-            path,
-            /**
-             * @todo Implement Page functionality and uncomment line below.
-             */
-            // component: Page,
-            pageConfig: {
-                id: path,
-                path
-            }
-        });
+        return this.addRoute({ path });
     }
 
-    /**
-     * Deletes a route.
-     * @param {string} path
-     * @returns {void}
-     */
+    /** @param {string} path */
     deleteRoute(path) {
+        path = sanitizeURL(path || '');
         const route = this._findRoute(path);
-        if (!route) return;
-        if (route.type) {
-            const typeRoutes = this.getRoutesByType(route.type);
-            typeRoutes && route.path && delete typeRoutes[route.path];
+        if (route) {
+            route.path && delete this.routesByPath[route.path];
+            route.type && delete this._config?.routes?.[route.type]?.[path];
+            route.name && delete this.routesByName[route.name];
         }
-        route.name && delete this.routesByName[route.name];
     }
 
-    /**
-     * Sets the route.
-     * @param {string} route
-     */
+    /** @param {string} route */
     setRoute(route) {
         this.hasRouteChanged = true;
         this._route = sanitizeURL(route);
@@ -470,7 +420,7 @@ class Router {
     }
 
     getCurrentRoute() {
-        return this._currentRoute;
+        return this._currentRoute || this._findRoute(window.location.href);
     }
 
     getPrevRoute() {
@@ -482,7 +432,6 @@ class Router {
     }
 
     /**
-     * Returns all the paths of the routes of a specific type.
      * @param {RouteTypeType} routeType
      * @returns {string[]}
      */
@@ -492,7 +441,6 @@ class Router {
     }
 
     /**
-     * Returns the routes of a specific type.
      * @param {RouteTypeType} routeType
      * @returns {Record<string, RouteType> | undefined}
      */
@@ -509,41 +457,26 @@ class Router {
         };
     }
 
-    /**
-     * Returns the previous URL.
-     * @returns {string | undefined}
-     */
     getPreviousURL() {
         const historyItem = this.history[this.history.length - 2];
         return historyItem?.url;
     }
 
-    /**
-     * Returns the previous route path.
-     * @returns {string}
-     */
     getPreviousPath() {
         return getURLPath(this.getPreviousURL());
     }
 
-    /**
-     * Returns the original URL.
-     * @returns {string}
-     */
     getOriginalURL() {
         return sanitizeURL(this.originalURL);
     }
 
     /**
-     * Returnst the current route.
      * @returns {string}
      */
     getRoute() {
         return sanitizeURL(window.location.href);
     }
-    //////////////////////////////////
     // #endregion Getters
-    //////////////////////////////////
 
     //////////////////////////////////
     // #region Is
@@ -572,7 +505,6 @@ class Router {
     }
 
     /**
-     * Returns true if the route is a common route.
      * @param {string} route
      * @returns {boolean}
      */
@@ -581,7 +513,6 @@ class Router {
     }
 
     /**
-     * Returns true if the route is a development route.
      * @param {string} route
      * @returns {boolean}
      */
@@ -590,7 +521,6 @@ class Router {
     }
 
     /**
-     * Returns true if the route is the home route.
      * @param {string} route
      * @returns {boolean}
      */
@@ -599,7 +529,6 @@ class Router {
     }
 
     /**
-     * Return s true if the route is the logout route.
      * @param {string} route
      * @returns {boolean}
      */
@@ -608,7 +537,6 @@ class Router {
     }
 
     /**
-     * Returns true if the route is the login route.
      * @param {string} route
      * @returns {boolean}
      */
@@ -653,7 +581,6 @@ class Router {
     }
 
     /**
-     * Returns the route params.
      * @param {RouteType} [route]
      * @returns {Record<string, any>}
      */
@@ -679,10 +606,6 @@ class Router {
         return params;
     }
 
-    setRouteConfig(config = {}) {
-        this.routeConfig = config;
-    }
-
     fetchRoutes() {
         if (!this._config?.hasDatabaseRoutes) {
             return Promise.resolve({});
@@ -697,7 +620,6 @@ class Router {
     }
 
     /**
-     * Returns true if the route exists.
      * @param {string} path
      * @returns {boolean}
      */

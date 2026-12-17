@@ -3,6 +3,7 @@
     "compilerOptions": {
         "rootDir": "./src",
         "outDir": "./.tmp/.types",
+        "declarationMap": true,
         "moduleResolution": "bundler"
     },
     "include": ["src/**/*"],
