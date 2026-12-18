@@ -25,6 +25,10 @@ class Router {
     container = document.body;
     /** @type {Node | undefined} */
     routeNode;
+    /** @type {RouteType | undefined} */
+    _currentRoute;
+    /** @type {RouteType | undefined} */
+    _previousRoute;
 
     //////////////////////////
     // #region Initialization
@@ -145,9 +149,7 @@ class Router {
                 if (!(event instanceof PopStateEvent)) {
                     this._addItemToHistory(route);
                 }
-                /** @type {RouteType} */
                 this._previousRoute = this._currentRoute;
-                /** @type {RouteType} */
                 this._currentRoute = route;
             }
             const payload = { route, event, previousRoute: this._previousRoute, config };
@@ -312,7 +314,9 @@ class Router {
 
     /** @param {string | undefined} route */
     _initializeRoute(route = this._route) {
-        route && (this._currentRoute = this._findRoute('/'));
+        if (route) {
+            this._currentRoute = this._findRoute('/');
+        }
     }
 
     /**
