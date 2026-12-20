@@ -258,18 +258,17 @@ class Router {
     }
 
     /**
-     * @param {HTMLElement} newPage
+     * @param {PageType} newPage
      */
-    _replacePage(newPage) {
-        const content = newPage;
+    async _replacePage(newPage) {
         if (this.routeNode?.parentNode) {
-            if (this.routeNode !== content) {
-                this.routeNode.parentNode.replaceChild(content, this.routeNode);
+            if (this.routeNode !== newPage) {
+                this.routeNode.parentNode.replaceChild(newPage, this.routeNode);
             }
         } else {
-            this.container.appendChild(content);
+            this.container.appendChild(newPage);
         }
-        this.routeNode = content;
+        this.routeNode = newPage;
     }
 
     /** @param {HTMLElement} [container] */
