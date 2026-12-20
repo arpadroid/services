@@ -23,9 +23,8 @@ export type RouteType = {
     previousRoute?: RouteType;
     name?: string;
     type?: RouteTypeType;
-    element?: HTMLElement;
+    element?: PageType;
 };
-
 
 export type HistoryItemType = {
     url: string;
@@ -34,3 +33,8 @@ export type HistoryItemType = {
 };
 
 export type HistoryType = RouteType[];
+
+export type PageType = HTMLElement & {
+    _hasRendered?: boolean;
+    reuseNodesFrom?: PageType;
+};

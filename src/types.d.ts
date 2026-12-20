@@ -5,8 +5,10 @@ export {
     RouterConfigType,
     RoutesType,
     HistoryItemType,
-    HistoryType
+    HistoryType,
+    PageType
 } from './services/router/router.types';
+
 export {
     UIServiceConfigType,
     UIServiceStyleType,

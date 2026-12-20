@@ -3,6 +3,7 @@
  * @typedef {import ('./router.types').RouterConfigType} RouterConfigType
  * @typedef {import ('./router.types').HistoryType} HistoryType
  * @typedef {import ('./router.types').RouteTypeType}  RouteTypeType
+ * @typedef {import ('./router.types').PageType} PageType
  */
 import { observerMixin, mergeObjects, clearLazyQueue, dummyListener, dummySignal, dummyOff } from '@arpadroid/tools';
 import { sanitizeURL, matchPath, matchPaths, editURL, getPathParts, getURLPath, getParentPath } from '@arpadroid/tools';
@@ -23,12 +24,6 @@ class Router {
     history = [{ url: sanitizeURL(window.location.href) }];
     /** @type {HTMLElement} */
     container = document.body;
-    /** @type {Node | undefined} */
-    routeNode;
-    /** @type {RouteType | undefined} */
-    _currentRoute;
-    /** @type {RouteType | undefined} */
-    _previousRoute;
 
     //////////////////////////
     // #region Initialization
@@ -42,6 +37,13 @@ class Router {
         this.on = dummyListener;
         this.signal = dummySignal;
         this.off = dummyOff;
+        /** @type {PageType | undefined} */
+        this.routeNode = undefined;
+        /** @type {RouteType | undefined} */
+        this._currentRoute = undefined;
+        /** @type {RouteType | undefined} */
+        this._previousRoute = undefined;
+
         observerMixin(this);
         this.setConfig(config);
         this._initialize();
@@ -150,6 +152,7 @@ class Router {
                     this._addItemToHistory(route);
                 }
                 this._previousRoute = this._currentRoute;
+                /** @type {RouteType | undefined} */
                 this._currentRoute = route;
             }
             const payload = { route, event, previousRoute: this._previousRoute, config };
@@ -225,7 +228,7 @@ class Router {
             window.history.replaceState(url, '', url);
         }
         this._currentRoute = route;
-        const routeNode = route && this._renderRoute(route);
+        const routeNode = /** @type {PageType} */ (route && this._renderRoute(route));
         routeNode && this._replacePage(routeNode);
         return this.routeNode;
     }
@@ -244,7 +247,7 @@ class Router {
 
     /**
      * @param {RouteType} route
-     * @returns {HTMLElement | undefined}
+     * @returns {PageType | undefined}
      */
     _renderRoute(route) {
         if (!this.authorizeRoute(route)) {
