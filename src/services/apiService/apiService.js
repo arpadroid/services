@@ -1,7 +1,7 @@
 import { mergeObjects, editURL } from '@arpadroid/tools';
 /**
- * @typedef {import('./apiService.types').APIServiceConfigType} APIServiceConfigType
- * @typedef {import('./apiService.types').HeadersType} HeadersType
+ * @typedef {import('./apiService.types.js').APIServiceConfigType} APIServiceConfigType
+ * @typedef {import('./apiService.types.js').HeadersType} HeadersType
  */
 
 class APIService {

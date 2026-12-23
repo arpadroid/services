@@ -1,6 +1,6 @@
 {
     "name": "@arpadroid/services",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "description": "Browser service primitives for API requests, routing, and responsive UI state",
     "module": "./dist/arpadroid-services.js",
     "main": "./dist/arpadroid-services.js",
@@ -61,11 +61,9 @@
         "access": "public"
     },
     "devDependencies": {
+        "@arpadroid/module": "file:../module",
         "@arpadroid/tools": "^0.1.0",
         "@babel/preset-env": "^8.1.5",
         "@types/jest": "^30.0.0"
-    },
-    "peerDependencies": {
-        "@arpadroid/module": "file:../module"
     }
 }

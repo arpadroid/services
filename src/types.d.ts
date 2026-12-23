@@ -1,4 +1,4 @@
-export { HeadersType, APIServiceConfigType } from './services/apiService/apiService.types';
+export { HeadersType, APIServiceConfigType } from './services/apiService/apiService.types.js';
 export {
     RouteType,
     RouteTypeType,
@@ -7,7 +7,7 @@ export {
     HistoryItemType,
     HistoryType,
     PageType
-} from './services/router/router.types';
+} from './services/router/router.types.js';
 
 export {
     UIServiceConfigType,
@@ -15,4 +15,4 @@ export {
     UISizesType,
     PageSizeType,
     PageSizesType
-} from './services/uiService/uiService.types';
+} from './services/uiService/uiService.types.js';

@@ -58,6 +58,22 @@ describe('Router', () => {
         expect(router.getPreviousURL()).toBe('');
     });
 
+    test('merges and removes query parameters while preserving fragments', async () => {
+        const router = new Router({ hasDatabaseRoutes: false });
+        router.addRoute({ name: 'account', path: '/account', type: 'common' });
+
+        const navigation = router.go('/account?tab=profile&remove=yes#summary', {
+            tab: 'activity',
+            remove: null
+        });
+        jest.runAllTimers();
+        await navigation;
+
+        expect(window.location.pathname).toBe('/account');
+        expect(window.location.search).toBe('?tab=activity');
+        expect(window.location.hash).toBe('#summary');
+    });
+
     test('replaces rendered route elements', () => {
         const container = document.createElement('main');
         const home = document.createElement('section');

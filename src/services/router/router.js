@@ -1,13 +1,20 @@
 /**
- * @typedef {import ('./router.types').RouteType} RouteType
- * @typedef {import ('./router.types').RouterConfigType} RouterConfigType
- * @typedef {import ('./router.types').HistoryType} HistoryType
- * @typedef {import ('./router.types').RouteTypeType}  RouteTypeType
- * @typedef {import ('./router.types').PageType} PageType
+ * @typedef {import('./router.types.js').RouteType} RouteType
+ * @typedef {import('./router.types.js').RouterConfigType} RouterConfigType
+ * @typedef {import('./router.types.js').HistoryType} HistoryType
+ * @typedef {import('./router.types.js').RouteTypeType} RouteTypeType
+ * @typedef {import('./router.types.js').PageType} PageType
  */
 import { observerMixin, mergeObjects, clearLazyQueue, dummyListener, dummySignal, dummyOff } from '@arpadroid/tools';
-import { sanitizeURL, matchPath, matchPaths, editURL, getPathParts, getURLPath, getParentPath } from '@arpadroid/tools';
-import APIService from '../apiService/apiService';
+import {
+    sanitizeURL,
+    matchPath,
+    matchPaths,
+    getPathParts,
+    getURLPath,
+    getParentPath
+} from '@arpadroid/tools';
+import APIService from '../apiService/apiService.js';
 
 // import { Page } from '../../modules/page/page.module.js';
 
@@ -560,13 +567,24 @@ class Router {
      * @param {string} _url
      * @param {Record<string, any>} [params]
      * @param {Record<string, any>} [config]
-     * @param {boolean} [encode]
+     * @param {boolean} [_encode]
      * @returns {Promise<Record<string, any>>}
      */
-    async go(_url, params = {}, config = {}, encode = true) {
+    async go(_url, params = {}, config = {}, _encode = true) {
         return new Promise(resolve => {
             requestAnimationFrame(() => {
-                const url = editURL(_url, params, encode);
+                const isAbsolute = URL.canParse(_url);
+                const target = new URL(_url, window.location.origin);
+                for (const [name, value] of Object.entries(params)) {
+                    if (value === null || typeof value === 'undefined') {
+                        target.searchParams.delete(name);
+                    } else {
+                        target.searchParams.set(name, String(value));
+                    }
+                }
+                const url = isAbsolute
+                    ? target.href
+                    : `${target.pathname}${target.search}${target.hash}`;
                 const route = this._findRoute(url);
                 if (route) {
                     route.isPopState = false;

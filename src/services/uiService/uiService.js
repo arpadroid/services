@@ -1,9 +1,9 @@
 /**
- * @typedef {import('./uiService.types').UIServiceConfigType} UIServiceConfigType
- * @typedef {import('./uiService.types').UIServiceStyleType} UIServiceStyleType
- * @typedef {import('./uiService.types').PageSizesType} PageSizesType
- * @typedef {import('./uiService.types').PageSizeType} PageSizeType
- * @typedef {import('./uiService.types').UISizesType} UISizesType
+ * @typedef {import('./uiService.types.js').UIServiceConfigType} UIServiceConfigType
+ * @typedef {import('./uiService.types.js').UIServiceStyleType} UIServiceStyleType
+ * @typedef {import('./uiService.types.js').PageSizesType} PageSizesType
+ * @typedef {import('./uiService.types.js').PageSizeType} PageSizeType
+ * @typedef {import('./uiService.types.js').UISizesType} UISizesType
  */
 import { observerMixin, dummySignal, mergeObjects, onResize, bind } from '@arpadroid/tools';
 
