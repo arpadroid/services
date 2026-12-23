@@ -1,6 +1,6 @@
 {
     "name": "@arpadroid/services",
-    "version": "1.0.0",
+    "version": "0.0.1",
     "description": "Browser service primitives for API requests, routing, and responsive UI state",
     "module": "./dist/arpadroid-services.js",
     "main": "./dist/arpadroid-services.js",
