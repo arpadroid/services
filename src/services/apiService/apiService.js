@@ -61,7 +61,7 @@ class APIService {
                 delete params[key];
             }
         }
-        return editURL(url, params);
+        return Object.keys(params).length ? editURL(url.includes('?') ? url : `${url}?`, params) : url;
     }
 
     /**

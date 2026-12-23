@@ -1,9 +1,11 @@
 {
     "name": "@arpadroid/services",
     "version": "1.0.0",
-    "description": "Global services",
+    "description": "Browser service primitives for API requests, routing, and responsive UI state",
     "module": "./dist/arpadroid-services.js",
+    "main": "./dist/arpadroid-services.js",
     "exports": {
+        "./arpadroid.config": "./src/arpadroid.config.js",
         ".": {
             "types": "./dist/@types/types.compiled.d.ts",
             "import": "./dist/arpadroid-services.js"
@@ -11,13 +13,28 @@
     },
     "types": "./dist/@types/types.compiled.d.ts",
     "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist/arpadroid-services.js",
+        "dist/@types/",
+        "!dist/@types/**/*.js",
+        "!dist/@types/**/*.tsbuildinfo",
+        "!dist/@types/**/*.test.d.ts",
+        "!dist/@types/**/*.test.d.ts.map",
+        "src/arpadroid.config.js",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE"
+    ],
     "scripts": {
         "build": "arpadroid-build --minify",
         "clean": "arpadroid-clean",
+        "lint": "arpadroid-lint src",
         "test": "arpadroid-test --jest",
         "t": "npm test -- --slim",
         "initialize": "arpadroid-initialize",
-        "check:types": "arpadroid-check-types"
+        "check:types": "arpadroid-check-types",
+        "prepublishOnly": "npm run build && npm run check:types && npm run lint && npm test"
     },
     "repository": {
         "type": "git",
@@ -25,19 +42,30 @@
     },
     "keywords": [
         "arpadroid",
-        "services"
+        "services",
+        "api",
+        "router",
+        "responsive-ui"
     ],
-    "author": "Andres Vaquero @arpadroid <web.andresvaquero@gmail.com>",
+    "author": "Andres Vaquero / @arpadroid",
     "license": "MIT",
     "bugs": {
         "url": "https://github.com/arpadroid/services/issues"
     },
     "homepage": "https://github.com/arpadroid/services#readme",
+    "engines": {
+        "node": ">=22.22.0",
+        "npm": ">=10.9.3"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
     "devDependencies": {
-        "@babel/preset-env": "^8.1.5"
+        "@arpadroid/tools": "^0.1.0",
+        "@babel/preset-env": "^8.1.5",
+        "@types/jest": "^30.0.0"
     },
     "peerDependencies": {
-        "@arpadroid/module": "file:../module",
-        "@arpadroid/tools": "file:../tools"
+        "@arpadroid/module": "file:../module"
     }
 }

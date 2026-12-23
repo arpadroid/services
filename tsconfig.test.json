@@ -1,0 +1,11 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "rootDir": ".",
+        "tsBuildInfoFile": "./.tmp/tsconfig.test.tsbuildinfo",
+        "types": ["jest", "node"]
+    },
+    "include": ["src/**/*.js"],
+    "exclude": ["node_modules", "dist", "src/arpadroid.config.js"]
+}

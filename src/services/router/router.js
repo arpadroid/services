@@ -345,9 +345,10 @@ class Router {
      * @throws {Error}
      */
     addRoute(_route) {
-        _route.path = sanitizeURL(_route.path || '');
+        const providedPath = _route.path;
+        _route.path = sanitizeURL(providedPath || '');
         const route = mergeObjects(this._config?.routeDefaults, _route);
-        if (!route?.path) throw new Error('Route path is required.');
+        if (!providedPath) throw new Error('Route path is required.');
         if (!route?.type) throw new Error('Route type is required.');
         if (_route.path === this.getRoute()) {
             this._currentRoute = route;
