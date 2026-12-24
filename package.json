@@ -62,7 +62,9 @@
     },
     "devDependencies": {
         "@arpadroid/module": "file:../module",
-        "@arpadroid/tools": "^0.1.0",
+        "@arpadroid/signals": "^0.0.2",
+        "@arpadroid/tools": "^0.1.2",
+        "@arpadroid/tools-iso": "^0.0.4",
         "@babel/preset-env": "^8.1.5",
         "@types/jest": "^30.0.0"
     }
