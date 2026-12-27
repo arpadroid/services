@@ -29,12 +29,15 @@
     "scripts": {
         "build": "arpadroid-build --minify",
         "clean": "arpadroid-clean",
+        "clean:projects": "arpadroid-clean-projects",
+        "install:projects": "arpadroid-install-projects",
+        "update:projects": "arpadroid-update-projects",
         "lint": "arpadroid-lint src",
         "test": "arpadroid-test --jest",
         "t": "npm test -- --slim",
         "initialize": "arpadroid-initialize",
         "check:types": "arpadroid-check-types",
-        "prepublishOnly": "npm run build && npm run check:types && npm run lint && npm test"
+        "prepublishOnly": "arpadroid-prepublish"
     },
     "repository": {
         "type": "git",
