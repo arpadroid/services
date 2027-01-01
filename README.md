@@ -4,9 +4,24 @@
 ![node version](https://img.shields.io/badge/node-%3E%3D22.22.0-lightyellow)
 ![npm version](https://img.shields.io/badge/npm-%3E%3D10.9.3-pink)
 
-> **_Links:_** 🌐 [Repository](https://github.com/arpadroid/services) | 📝 [Changelog](CHANGELOG.md) | 🐛 [Issues](https://github.com/arpadroid/services/issues)
+> **_Links:_** 🌐 [Repository](https://github.com/arpadroid/services) | 📝 [Changelog](CHANGELOG.md) | 🐛 [Issues](https://github.com/arpadroid/services/issues) | 🤝 [Contributing](#contributing)
 
 > Browser service primitives for API requests, client-side routing, and responsive UI state. The package ships an ESM bundle and TypeScript declarations.
+
+<details class="toc">
+<summary><strong>📑 Table Of Contents</strong></summary>
+
+- [Features](#-features)
+- [Installation](#-installation)
+- [Quick Start](#-quick-start)
+- [Public API](#-public-api)
+- [Module Format and Dependencies](#-module-format-and-dependencies)
+- [Development](#-development)
+- [Arpadroid Ecosystem](#-arpadroid-ecosystem)
+- [Contributing](#-contributing)
+- [License](#-license)
+
+</details>
 
 ## ✨ Features
 
@@ -145,6 +160,10 @@ The Jest suite covers API URL and response behavior, router registration and ren
 ## 🌟 Arpadroid Ecosystem
 
 This module is part of the @arpadroid package ecosystem, alongside core utilities, UI components, navigation, forms, messaging, media, context, resources, and internationalization packages.
+
+## 🤝 Contributing
+
+Issues and contribution requests should be submitted through the [repository issue tracker](https://github.com/arpadroid/services/issues).
 
 ## 📄 License
 
